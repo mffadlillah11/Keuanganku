@@ -8,13 +8,19 @@
 <link rel="icon" type="image/png" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="theme-color" content="#f6f8f7">
+<script>
+/* pakai tema terakhir yang tersimpan sejak awal, sebelum aplikasi selesai dimuat */
+(function(){try{var t=localStorage.getItem('keuanganku-tema');if(t){document.documentElement.setAttribute('data-tema',t);document.querySelector('meta[name=theme-color]').setAttribute('content',t==='gelap'?'#101615':'#f6f8f7');}}catch(e){}})();
+</script>
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Keuanganku">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <style>
 :root{--bg:#f6f8f7;--ink:#2e3f3c;--mute:#6a7c79;--teal:#3f827f;color-scheme:light dark}
-@media (prefers-color-scheme:dark){:root{--bg:#101615;--ink:#e3ebe9;--mute:#9fb0ad;--teal:#6bb8b4}}
+@media (prefers-color-scheme:dark){:root:not([data-tema=terang]){--bg:#101615;--ink:#e3ebe9;--mute:#9fb0ad;--teal:#6bb8b4}}
+:root[data-tema=gelap]{--bg:#101615;--ink:#e3ebe9;--mute:#9fb0ad;--teal:#6bb8b4;color-scheme:dark}
+:root[data-tema=terang]{--bg:#f6f8f7;--ink:#2e3f3c;--mute:#6a7c79;--teal:#3f827f;color-scheme:light}
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden}
 #app{position:fixed;inset:0;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
@@ -60,6 +66,18 @@ fr.addEventListener('load', function () {
 });
 ulang.onclick = function () { fr.removeAttribute('src'); buka(); };
 window.addEventListener('online', function () { if (fr.hidden) buka(); });
+
+/* ikuti mode malam/siang di dalam aplikasi: warna bilah status dan latar ikut berganti */
+window.addEventListener('message', function (e) {
+  var d = e.data;
+  if (!d || d.tipe !== 'tema') return;
+  var t = d.gelap === true ? 'gelap' : 'terang', warna = t === 'gelap' ? '#101615' : '#f6f8f7';
+  document.documentElement.setAttribute('data-tema', t);
+  var lama = document.querySelector('meta[name=theme-color]'), baru = document.createElement('meta');
+  baru.name = 'theme-color'; baru.content = warna;
+  if (lama) lama.parentNode.replaceChild(baru, lama); else document.head.appendChild(baru);
+  try { localStorage.setItem('keuanganku-tema', t); } catch (x) {}
+});
 
 if ('serviceWorker' in navigator) window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
 buka();

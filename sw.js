@@ -1,6 +1,6 @@
 /* Service worker Keuanganku: hanya menyimpan cangkang (logo, manifest, halaman pembuka).
    Data keuangan tetap diambil langsung dari Google Apps Script. */
-const VERSI = 'keuanganku-v1';
+const VERSI = 'keuanganku-v2';
 const FILE = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-512.png', 'icons/apple-touch-icon.png'];
 
 self.addEventListener('install', function (e) {
