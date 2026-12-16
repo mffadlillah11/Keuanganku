@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Keuanganku</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="theme-color" content="#f6f8f7">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Keuanganku">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<style>
+:root{--bg:#f6f8f7;--ink:#2e3f3c;--mute:#6a7c79;--teal:#3f827f;color-scheme:light dark}
+@media (prefers-color-scheme:dark){:root{--bg:#101615;--ink:#e3ebe9;--mute:#9fb0ad;--teal:#6bb8b4}}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden}
+#app{position:fixed;inset:0;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+iframe{width:100%;height:100%;border:0;display:block;background:var(--bg)}
+#info{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center;background:var(--bg)}
+#info img{width:84px;height:84px;border-radius:22px}
+#info p{margin:0;max-width:320px;line-height:1.5;color:var(--mute);font-size:14px}
+#info button{min-height:44px;padding:0 22px;border:0;border-radius:22px;background:var(--teal);color:#fff;font:inherit;font-weight:600;cursor:pointer}
+#info button[hidden],#info[hidden]{display:none}
+</style>
+</head>
+<body>
+<div id="app"><iframe id="fr" title="Keuanganku" allow="clipboard-write" hidden></iframe></div>
+<div id="info">
+  <img src="icons/icon-192.png" alt="">
+  <p id="pesan">Memuat Keuanganku…</p>
+  <button type="button" id="ulang" hidden>Coba Lagi</button>
+</div>
+
+<script>
+/* ===== WAJIB DIISI: alamat Web App Google Apps Script Anda (berakhiran /exec) ===== */
+var APP_URL = 'https://script.google.com/macros/s/AKfycbzJWb5dpKaw_Ygg4qFXG3pIwRMYMwUACosrP31LeUVDPM0cv9vqBpoHeC0aeFWAwCcVgA/exec';
+/* ================================================================================= */
+
+var fr = document.getElementById('fr'), info = document.getElementById('info');
+var pesan = document.getElementById('pesan'), ulang = document.getElementById('ulang'), timer = null;
+
+function tampilPesan(t, tombol) { info.hidden = false; fr.hidden = true; pesan.textContent = t; ulang.hidden = !tombol; }
+
+function buka() {
+  clearTimeout(timer);
+  if (!/^https:\/\/script\.google\.com\/.+\/exec/.test(APP_URL)) {
+    tampilPesan('Alamat aplikasi belum diisi. Buka file index.html di folder ini, lalu ganti nilai APP_URL dengan alamat Web App Anda.', false); return;
+  }
+  if (!navigator.onLine) { tampilPesan('Tidak ada koneksi internet. Sambungkan dulu, lalu coba lagi.', true); return; }
+  tampilPesan('Memuat Keuanganku…', false);
+  fr.src = APP_URL;
+  timer = setTimeout(function () { tampilPesan('Aplikasi belum juga terbuka. Periksa koneksi lalu coba lagi.', true); }, 20000);
+}
+fr.addEventListener('load', function () {
+  if (!fr.getAttribute('src')) return;
+  clearTimeout(timer); info.hidden = true; fr.hidden = false;
+});
+ulang.onclick = function () { fr.removeAttribute('src'); buka(); };
+window.addEventListener('online', function () { if (fr.hidden) buka(); });
+
+if ('serviceWorker' in navigator) window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
+buka();
+</script>
+</body>
+</html>
