@@ -40,29 +40,34 @@ iframe{width:100%;height:100%;border:0;display:block;background:var(--bg)}
   <button type="button" id="ulang" hidden>Coba Lagi</button>
 </div>
 
+<script src="config.js"></script>
 <script>
-/* ===== WAJIB DIISI: alamat Web App Google Apps Script Anda (berakhiran /exec) ===== */
-var APP_URL = 'https://script.google.com/macros/s/AKfycbzJWb5dpKaw_Ygg4qFXG3pIwRMYMwUACosrP31LeUVDPM0cv9vqBpoHeC0aeFWAwCcVgA/exec';
-/* ================================================================================= */
-
 var fr = document.getElementById('fr'), info = document.getElementById('info');
 var pesan = document.getElementById('pesan'), ulang = document.getElementById('ulang'), timer = null;
 
 function tampilPesan(t, tombol) { info.hidden = false; fr.hidden = true; pesan.textContent = t; ulang.hidden = !tombol; }
 
+var KUNCI_URL = 'keuanganku-url';
+function alamatApp() {
+  if (/^https:\/\/script\.google\.com\/.+\/exec/.test(APP_URL)) return APP_URL;
+  try { var s = localStorage.getItem(KUNCI_URL); if (s && /^https:\/\/script\.google\.com\/.+\/exec/.test(s)) return s; } catch (e) {}
+  return '';
+}
 function buka() {
   clearTimeout(timer);
-  if (!/^https:\/\/script\.google\.com\/.+\/exec/.test(APP_URL)) {
-    tampilPesan('Alamat aplikasi belum diisi. Buka file index.html di folder ini, lalu ganti nilai APP_URL dengan alamat Web App Anda.', false); return;
+  var url = alamatApp();
+  if (!url) {
+    tampilPesan('Alamat aplikasi belum diisi. Buka file config.js di repositori GitHub Anda, lalu ganti nilai APP_URL dengan alamat Web App Anda (berakhiran /exec).', false); return;
   }
   if (!navigator.onLine) { tampilPesan('Tidak ada koneksi internet. Sambungkan dulu, lalu coba lagi.', true); return; }
   tampilPesan('Memuat Keuanganku…', false);
-  fr.src = APP_URL;
+  fr.src = url;
   timer = setTimeout(function () { tampilPesan('Aplikasi belum juga terbuka. Periksa koneksi lalu coba lagi.', true); }, 20000);
 }
 fr.addEventListener('load', function () {
   if (!fr.getAttribute('src')) return;
   clearTimeout(timer); info.hidden = true; fr.hidden = false;
+  try { localStorage.setItem(KUNCI_URL, fr.getAttribute('src')); } catch (e) {}
 });
 ulang.onclick = function () { fr.removeAttribute('src'); buka(); };
 window.addEventListener('online', function () { if (fr.hidden) buka(); });
